@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vincit Capital — Hub de Agentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#081221;
+    --navy-900:#0c1c33;
+    --navy-800:#132a49;
+    --gold-300:#f0d29a;
+    --gold-500:#dcae5c;
+    --gold-700:#b9873a;
+    --ivory:#f4f1ea;
+    --slate:#8fa0bc;
+    --line: rgba(240,210,154,0.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 600px at 82% -10%, rgba(220,174,92,0.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(19,42,73,0.9), transparent 60%),
+      var(--navy-950);
+    color:var(--ivory);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .crest{
+    position:fixed;
+    top:-8vw; right:-6vw;
+    width:52vw; max-width:760px;
+    opacity:0.05;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:1080px;
+    margin:0 auto;
+    padding:64px 32px 96px;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-bottom:56px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:56px;
+  }
+  .brand{ display:flex; align-items:center; gap:14px; }
+  .brand svg{ width:34px; height:auto; }
+  .brand-text .name{
+    font-family:'Inter', sans-serif;
+    font-weight:700;
+    letter-spacing:0.04em;
+    font-size:15px;
+  }
+  .brand-text .sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.16em;
+    color:var(--slate);
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+  .datestamp{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--slate);
+    letter-spacing:0.06em;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--gold-500);
+    margin-bottom:18px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(34px, 5vw, 52px);
+    line-height:1.08;
+    margin:0 0 20px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{ font-style:italic; color:var(--gold-400,#e8c077); }
+  .lede{
+    font-size:16px;
+    line-height:1.65;
+    color:var(--slate);
+    max-width:560px;
+    margin:0 0 64px;
+  }
+
+  .section-label{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin-bottom:28px;
+  }
+  .section-label .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold-500);
+  }
+  .section-label .count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--slate);
+  }
+  .section-label .rule{
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+    gap:20px;
+  }
+
+  .card{
+    position:relative;
+    background:linear-gradient(180deg, rgba(19,42,73,0.55), rgba(12,28,51,0.55));
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:26px 24px 22px;
+    text-decoration:none;
+    color:inherit;
+    display:flex;
+    flex-direction:column;
+    min-height:190px;
+    transition:border-color .2s ease, transform .2s ease, background .2s ease;
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, var(--gold-700), var(--gold-300));
+    opacity:0.85;
+  }
+  .card:hover{
+    border-color:rgba(240,210,154,0.4);
+    transform:translateY(-2px);
+    background:linear-gradient(180deg, rgba(19,42,73,0.8), rgba(12,28,51,0.8));
+  }
+  .card .top-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:18px;
+  }
+  .card .kicker{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--slate);
+  }
+  .status{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:3px 8px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+  .status.ativo{ color:#bfe3b0; background:rgba(94,168,84,0.14); border:1px solid rgba(94,168,84,0.35); }
+  .status.em-breve{ color:var(--slate); background:rgba(143,160,188,0.08); border:1px solid rgba(143,160,188,0.25); }
+
+  .card h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:22px;
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  .card p{
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--slate);
+    margin:0;
+    flex:1;
+  }
+  .card .go{
+    margin-top:18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--gold-400,#e8c077);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card .go svg{ width:12px; height:12px; transition:transform .2s ease; }
+  .card:hover .go svg{ transform:translateX(3px); }
+
+  .card.ghost{
+    border-style:dashed;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    cursor:default;
+  }
+  .card.ghost::before{ display:none; }
+  .card.ghost .plus{
+    font-family:'Fraunces', serif;
+    font-size:30px;
+    color:var(--gold-700);
+    margin-bottom:10px;
+  }
+  .card.ghost .ghost-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--slate);
+  }
+
+  footer{
+    margin-top:80px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--slate);
+    letter-spacing:0.04em;
+  }
+
+  @media (max-width:560px){
+    .wrap{ padding:40px 20px 64px; }
+    header{ flex-direction:column; align-items:flex-start; gap:14px; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="crest" viewBox="0 0 720 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M281 116 H439 L360 335 Z M232 116 C182 116 143 158 143 218 C143 288 190 344 232 384 L360 470 L488 384 C530 344 577 288 577 218 C577 158 538 116 488 116 H439"
+    stroke="#e8c077" stroke-width="10" fill="none" stroke-linejoin="round"/>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 720 540" xmlns="http://www.w3.org/2000/svg">
+        <path d="M281 116 H439 L360 335 Z M232 116 C182 116 143 158 143 218 C143 288 190 344 232 384 L360 470 L488 384 C530 344 577 288 577 218 C577 158 538 116 488 116 H439"
+          stroke="#dcae5c" stroke-width="16" fill="none" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <div class="name">VINCIT CAPITAL</div>
+        <div class="sub">Agent Hub</div>
+      </div>
+    </div>
+    <div class="datestamp">Atualizado — Jul 2026</div>
+  </header>
+
+  <div class="eyebrow">Curadoria de operações internas</div>
+  <h1>Os agentes que <em>trabalham</em><br/>para a Vincit.</h1>
+  <p class="lede">Cada card abaixo é um agente independente, construído para uma tarefa específica da operação. Abra, envie o que ele pede e receba o resultado pronto.</p>
+
+  <div class="section-label">
+    <span class="tag">Agentes</span>
+    <span class="count">01 ativo</span>
+    <span class="rule"></span>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="./conciliacao.html">
+      <div class="top-row">
+        <span class="kicker">Operações · Backoffice</span>
+        <span class="status ativo">Ativo</span>
+      </div>
+      <h3>Conciliação de Assessor</h3>
+      <p>Cruza a planilha de operações com os prints do outro sistema e preenche a coluna de Assessor por Data + Ticker, sinalizando divergências e duplicidades.</p>
+      <span class="go">Abrir agente
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+
+    <div class="card ghost">
+      <div class="plus">+</div>
+      <div class="ghost-label">Próximo agente</div>
+    </div>
+
+    <div class="card ghost">
+      <div class="plus">+</div>
+      <div class="ghost-label">Próximo agente</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>VINCIT CAPITAL — Hub interno</span>
+    <span>Uso restrito à equipe</span>
+  </footer>
+</div>
+
+</body>
+</html>

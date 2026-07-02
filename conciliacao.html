@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conciliação de Assessor — Vincit Capital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --navy-950:#081221;
+    --navy-900:#0c1c33;
+    --navy-800:#132a49;
+    --gold-300:#f0d29a;
+    --gold-400:#e8c077;
+    --gold-500:#dcae5c;
+    --gold-700:#b9873a;
+    --ivory:#f4f1ea;
+    --slate:#8fa0bc;
+    --line: rgba(240,210,154,0.16);
+    --ok:#7fc17a;
+    --warn:#e0b45c;
+    --bad:#d68585;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 600px at 82% -10%, rgba(220,174,92,0.08), transparent 60%),
+      var(--navy-950);
+    color:var(--ivory);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:920px; margin:0 auto; padding:48px 32px 96px; }
+
+  .backlink{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:0.08em;
+    color:var(--slate); text-decoration:none;
+    margin-bottom:36px;
+  }
+  .backlink:hover{ color:var(--gold-400); }
+  .backlink svg{ width:12px; height:12px; }
+
+  header{ margin-bottom:44px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--gold-500); margin-bottom:14px;
+  }
+  h1{
+    font-family:'Fraunces', serif; font-weight:500;
+    font-size:clamp(28px, 4vw, 38px);
+    line-height:1.1; margin:0 0 14px; letter-spacing:-0.01em;
+  }
+  .lede{ font-size:15px; line-height:1.6; color:var(--slate); max-width:600px; margin:0; }
+
+  .step{
+    border:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(19,42,73,0.4), rgba(12,28,51,0.4));
+    border-radius:2px;
+    padding:26px 26px 28px;
+    margin-bottom:20px;
+  }
+  .step-head{ display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .step-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; color:var(--navy-950);
+    background:var(--gold-400);
+    width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .step-title{ font-family:'Inter'; font-weight:600; font-size:14.5px; }
+  .step-desc{ font-size:12.5px; color:var(--slate); margin:2px 0 0 34px; }
+
+  .drop{
+    margin-top:16px;
+    border:1px dashed var(--line);
+    border-radius:2px;
+    padding:22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .drop:hover, .drop.drag{ border-color:var(--gold-500); background:rgba(220,174,92,0.05); }
+  .drop input{ display:none; }
+  .drop-label{ font-size:13px; color:var(--slate); }
+  .drop-label b{ color:var(--ivory); font-weight:600; }
+  .drop-cta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--gold-400); border:1px solid var(--gold-700); border-radius:20px;
+    padding:6px 14px; flex-shrink:0;
+  }
+  .file-chip{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    background:rgba(220,174,92,0.08); border:1px solid var(--line);
+    padding:5px 10px 5px 12px; border-radius:20px; margin:6px 6px 0 0;
+    color:var(--ivory);
+  }
+  .file-chip .rm{ cursor:pointer; color:var(--slate); font-size:13px; line-height:1; }
+  .file-chip .rm:hover{ color:var(--bad); }
+  .chips{ margin-top:14px; }
+
+  .runbar{ display:flex; align-items:center; gap:16px; margin-top:8px; }
+  button.primary{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
+    background:linear-gradient(135deg, var(--gold-300), var(--gold-700));
+    color:var(--navy-950);
+    border:none; border-radius:2px;
+    padding:13px 26px;
+    cursor:pointer;
+    font-weight:700;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  button.primary:hover{ transform:translateY(-1px); }
+  button.primary:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+  .runstatus{ font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--slate); }
+  .runstatus.err{ color:var(--bad); }
+
+  .results{ margin-top:36px; display:none; }
+  .results.show{ display:block; }
+
+  .summary{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px;
+  }
+  .sum-card{
+    border:1px solid var(--line); border-radius:2px; padding:16px 18px;
+    background:linear-gradient(180deg, rgba(19,42,73,0.4), rgba(12,28,51,0.4));
+  }
+  .sum-card .num{ font-family:'Fraunces', serif; font-size:30px; line-height:1; }
+  .sum-card.ok .num{ color:var(--ok); }
+  .sum-card.warn .num{ color:var(--warn); }
+  .sum-card.bad .num{ color:var(--bad); }
+  .sum-card .lbl{ font-family:'IBM Plex Mono', monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--slate); margin-top:6px; }
+
+  .note-box{
+    border-left:2px solid var(--gold-500);
+    padding:10px 16px; margin-bottom:22px;
+    font-size:12.5px; line-height:1.6; color:var(--slate);
+    background:rgba(220,174,92,0.04);
+  }
+
+  table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  thead th{
+    text-align:left; font-family:'IBM Plex Mono', monospace; font-size:10px;
+    letter-spacing:0.08em; text-transform:uppercase; color:var(--slate);
+    padding:10px 12px; border-bottom:1px solid var(--line);
+  }
+  tbody td{
+    padding:9px 12px; border-bottom:1px solid rgba(240,210,154,0.06);
+    vertical-align:middle;
+  }
+  tbody tr:hover{ background:rgba(220,174,92,0.03); }
+  .assessor-cell input{
+    width:100%; background:transparent; border:1px solid transparent;
+    color:var(--ivory); font-family:'Inter'; font-size:12.5px; padding:5px 7px;
+    border-radius:2px;
+  }
+  .assessor-cell input:focus{ outline:none; border-color:var(--gold-500); background:rgba(0,0,0,0.2); }
+  .badge{
+    font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:0.04em;
+    padding:2px 8px; border-radius:20px; text-transform:uppercase; white-space:nowrap;
+  }
+  .badge.ok{ color:var(--ok); background:rgba(127,193,122,0.12); border:1px solid rgba(127,193,122,0.3); }
+  .badge.warn{ color:var(--warn); background:rgba(224,180,92,0.12); border:1px solid rgba(224,180,92,0.3); }
+  .badge.bad{ color:var(--bad); background:rgba(214,133,133,0.12); border:1px solid rgba(214,133,133,0.3); }
+
+  .actions{ display:flex; gap:12px; margin-top:26px; }
+  button.ghost{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    background:transparent; border:1px solid var(--line); color:var(--ivory);
+    padding:11px 20px; border-radius:2px; cursor:pointer;
+  }
+  button.ghost:hover{ border-color:var(--gold-500); color:var(--gold-400); }
+
+  .disclaimer{
+    margin-top:44px; padding-top:20px; border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; line-height:1.7; color:var(--slate);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="backlink" href="./hub.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+    Hub de agentes
+  </a>
+
+  <header>
+    <div class="eyebrow">Operações · Backoffice</div>
+    <h1>Conciliação de Assessor</h1>
+    <p class="lede">Envie a planilha de operações e os prints do outro sistema. O agente cruza Data + Ticker, preenche a coluna Assessor e sinaliza tudo que precisa de revisão manual.</p>
+  </header>
+
+  <div class="step">
+    <div class="step-head">
+      <span class="step-num">1</span>
+      <span class="step-title">Planilha de operações</span>
+    </div>
+    <p class="step-desc">.xlsx, .xls ou .csv — precisa ter Data da Operação e Ativo/Ticker.</p>
+    <label class="drop" id="dropSheet">
+      <span class="drop-label"><b>Arraste a planilha</b> ou clique para selecionar</span>
+      <span class="drop-cta">Selecionar</span>
+      <input type="file" id="sheetInput" accept=".xlsx,.xls,.csv" />
+    </label>
+    <div class="chips" id="sheetChip"></div>
+  </div>
+
+  <div class="step">
+    <div class="step-head">
+      <span class="step-num">2</span>
+      <span class="step-title">Prints do sistema por Assessor</span>
+    </div>
+    <p class="step-desc">Uma ou mais imagens (.png, .jpg) — pode selecionar várias de uma vez.</p>
+    <label class="drop" id="dropImgs">
+      <span class="drop-label"><b>Arraste as imagens</b> ou clique para selecionar</span>
+      <span class="drop-cta">Selecionar</span>
+      <input type="file" id="imgInput" accept="image/*" multiple />
+    </label>
+    <div class="chips" id="imgChips"></div>
+  </div>
+
+  <div class="runbar">
+    <button class="primary" id="runBtn" disabled>Conciliar</button>
+    <span class="runstatus" id="runStatus"></span>
+  </div>
+
+  <div class="results" id="results">
+    <div class="summary" id="summary"></div>
+    <div class="note-box" id="noteBox" style="display:none;"></div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34px;">#</th>
+          <th id="colData">Data</th>
+          <th id="colTicker">Ticker</th>
+          <th id="colValor">Valor</th>
+          <th>Assessor</th>
+          <th style="width:100px;">Status</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="actions">
+      <button class="primary" id="downloadBtn">Baixar planilha atualizada</button>
+      <button class="ghost" id="resetBtn">Nova conciliação</button>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    Os arquivos são processados diretamente neste app, via chamada à API da Claude, e não passam por nenhum servidor da Vincit. Confira sempre as linhas marcadas como VERIFICAR ou Não encontrado antes de usar a planilha final. Este agente funciona quando aberto dentro do Claude — se o arquivo for baixado e aberto fora do Claude, a chamada de IA precisa de uma chave de API própria.
+  </div>
+
+</div>
+
+<script>
+let sheetFile = null;
+let sheetRows = null;   // array of row objects (from header row)
+let sheetHeaders = [];
+let imgFiles = [];      // {name, mediaType, base64}
+
+const sheetInput = document.getElementById('sheetInput');
+const dropSheet = document.getElementById('dropSheet');
+const sheetChip = document.getElementById('sheetChip');
+
+const imgInput = document.getElementById('imgInput');
+const dropImgs = document.getElementById('dropImgs');
+const imgChips = document.getElementById('imgChips');
+
+const runBtn = document.getElementById('runBtn');
+const runStatus = document.getElementById('runStatus');
+const resultsEl = document.getElementById('results');
+const tbody = document.getElementById('tbody');
+const summaryEl = document.getElementById('summary');
+const noteBox = document.getElementById('noteBox');
+
+function setupDrop(dropEl, onFiles){
+  dropEl.addEventListener('dragover', e=>{ e.preventDefault(); dropEl.classList.add('drag'); });
+  dropEl.addEventListener('dragleave', ()=> dropEl.classList.remove('drag'));
+  dropEl.addEventListener('drop', e=>{
+    e.preventDefault(); dropEl.classList.remove('drag');
+    onFiles(e.dataTransfer.files);
+  });
+}
+
+sheetInput.addEventListener('change', e => handleSheet(e.target.files));
+imgInput.addEventListener('change', e => handleImgs(e.target.files));
+setupDrop(dropSheet, handleSheet);
+setupDrop(dropImgs, handleImgs);
+
+function handleSheet(files){
+  if(!files || !files.length) return;
+  const f = files[0];
+  sheetFile = f;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    try{
+      const data = new Uint8Array(ev.target.result);
+      const wb = XLSX.read(data, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {defval:''});
+      sheetRows = rows;
+      sheetHeaders = rows.length ? Object.keys(rows[0]) : [];
+      sheetChip.innerHTML = `<span class="file-chip">${f.name} · ${rows.length} linhas <span class="rm" data-role="rm-sheet">✕</span></span>`;
+      updateRunState();
+    }catch(err){
+      sheetChip.innerHTML = `<span class="file-chip" style="color:var(--bad)">Erro ao ler planilha: ${err.message}</span>`;
+    }
+  };
+  reader.readAsArrayBuffer(f);
+}
+
+sheetChip.addEventListener('click', e=>{
+  if(e.target.dataset.role === 'rm-sheet'){
+    sheetFile=null; sheetRows=null; sheetHeaders=[];
+    sheetChip.innerHTML=''; sheetInput.value='';
+    updateRunState();
+  }
+});
+
+function handleImgs(files){
+  if(!files || !files.length) return;
+  [...files].forEach(f=>{
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      const base64 = ev.target.result.split(',')[1];
+      imgFiles.push({name:f.name, mediaType:f.type || 'image/png', base64});
+      renderImgChips();
+      updateRunState();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function renderImgChips(){
+  imgChips.innerHTML = imgFiles.map((im,i)=>
+    `<span class="file-chip">${im.name} <span class="rm" data-idx="${i}">✕</span></span>`
+  ).join('');
+}
+imgChips.addEventListener('click', e=>{
+  if(e.target.dataset.idx !== undefined){
+    imgFiles.splice(Number(e.target.dataset.idx),1);
+    renderImgChips();
+    updateRunState();
+  }
+});
+
+function updateRunState(){
+  runBtn.disabled = !(sheetRows && sheetRows.length && imgFiles.length);
+}
+
+function guessCol(headers, keywords){
+  const lower = headers.map(h=>String(h).toLowerCase());
+  for(const kw of keywords){
+    const idx = lower.findIndex(h=>h.includes(kw));
+    if(idx>=0) return headers[idx];
+  }
+  return null;
+}
+
+runBtn.addEventListener('click', runReconciliation);
+
+async function runReconciliation(){
+  runBtn.disabled = true;
+  runStatus.classList.remove('err');
+  runStatus.textContent = 'Lendo planilha e imagens...';
+
+  const colData = guessCol(sheetHeaders, ['data']);
+  const colTicker = guessCol(sheetHeaders, ['ticker','ativo']);
+  const colValor = guessCol(sheetHeaders, ['valor']);
+
+  document.getElementById('colData').textContent = colData || 'Data';
+  document.getElementById('colTicker').textContent = colTicker || 'Ticker';
+  document.getElementById('colValor').textContent = colValor || 'Valor';
+
+  const compactRows = sheetRows.map((r,i)=>({
+    i,
+    data: colData ? r[colData] : '',
+    ticker: colTicker ? r[colTicker] : '',
+    valor: colValor ? r[colValor] : ''
+  }));
+
+  const promptText = `Você é um agente de conciliação de operações financeiras.
+
+TAREFA: para cada linha da lista OPERACOES abaixo, encontre a operação correspondente nas imagens anexadas (prints de outro sistema, organizados por Assessor), usando como chave: mesma data + mesmo ticker/ativo.
+
+REGRAS:
+- Se houver mais de uma operação com mesma data+ticker, tente desempatar por valor. Se não for possível desempatar com segurança, use "VERIFICAR: <motivo curto>".
+- Se não encontrar correspondência, use "Não encontrado".
+- Se o mesmo assessor aparecer com grafias diferentes nas imagens (abreviações, acentuação), padronize para um único nome e liste as variações unificadas em "variants".
+
+OPERACOES (JSON, campo i = índice da linha):
+${JSON.stringify(compactRows)}
+
+Responda APENAS com um JSON compacto, sem markdown, sem texto fora do JSON, no formato exato:
+{"results":[{"i":0,"a":"Nome do Assessor"}, ...],"variants":[{"from":"grafia antiga","to":"grafia padronizada"}],"note":"observação curta se houver, ou string vazia"}
+
+Inclua uma entrada em "results" para CADA índice i da lista OPERACOES, sem pular nenhum.`;
+
+  const content = [{type:"text", text: promptText}];
+  imgFiles.forEach(im=>{
+    content.push({type:"image", source:{type:"base64", media_type: im.mediaType, data: im.base64}});
+  });
+
+  try{
+    runStatus.textContent = 'Consultando o agente...';
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens:1000,
+        messages:[{role:"user", content}]
+      })
+    });
+    const data = await response.json();
+    if(data.error){ throw new Error(data.error.message || 'Erro na API'); }
+
+    const textBlock = (data.content||[]).map(b=>b.text||'').join('\n');
+    const clean = textBlock.replace(/```json|```/g,'').trim();
+    let parsed;
+    try{
+      parsed = JSON.parse(clean);
+    }catch(e){
+      throw new Error('A resposta do agente veio incompleta (possivelmente por excesso de linhas/imagens numa única execução). Tente com um lote menor.');
+    }
+
+    applyResults(parsed, compactRows, colData, colTicker, colValor);
+    runStatus.textContent = 'Concluído.';
+  }catch(err){
+    runStatus.classList.add('err');
+    runStatus.textContent = 'Erro: ' + err.message;
+  }finally{
+    runBtn.disabled = false;
+  }
+}
+
+let lastColData, lastColTicker, lastColValor;
+
+function applyResults(parsed, compactRows, colData, colTicker, colValor){
+  lastColData=colData; lastColTicker=colTicker; lastColValor=colValor;
+  const resultsMap = {};
+  (parsed.results||[]).forEach(r=> resultsMap[r.i] = r.a);
+
+  let okCount=0, warnCount=0, badCount=0;
+  tbody.innerHTML = '';
+
+  compactRows.forEach(row=>{
+    const assessor = resultsMap[row.i] ?? 'Não encontrado';
+    sheetRows[row.i]['Assessor'] = assessor;
+
+    let status='ok', label='OK';
+    if(assessor === 'Não encontrado'){ status='bad'; label='NÃO ENCONTRADO'; badCount++; }
+    else if(String(assessor).toUpperCase().startsWith('VERIFICAR')){ status='warn'; label='VERIFICAR'; warnCount++; }
+    else { okCount++; }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${row.i+1}</td>
+      <td>${row.data ?? ''}</td>
+      <td>${row.ticker ?? ''}</td>
+      <td>${row.valor ?? ''}</td>
+      <td class="assessor-cell"><input value="${String(assessor).replace(/"/g,'&quot;')}" data-idx="${row.i}"/></td>
+      <td><span class="badge ${status}">${label}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      sheetRows[Number(e.target.dataset.idx)]['Assessor'] = e.target.value;
+    });
+  });
+
+  summaryEl.innerHTML = `
+    <div class="sum-card ok"><div class="num">${okCount}</div><div class="lbl">Conciliadas</div></div>
+    <div class="sum-card warn"><div class="num">${warnCount}</div><div class="lbl">Verificar</div></div>
+    <div class="sum-card bad"><div class="num">${badCount}</div><div class="lbl">Não encontradas</div></div>
+  `;
+
+  let noteText = parsed.note ? parsed.note + ' ' : '';
+  if(parsed.variants && parsed.variants.length){
+    noteText += 'Grafias padronizadas: ' + parsed.variants.map(v=>`"${v.from}" → "${v.to}"`).join(', ') + '.';
+  }
+  if(noteText.trim()){
+    noteBox.style.display='block';
+    noteBox.textContent = noteText.trim();
+  } else {
+    noteBox.style.display='none';
+  }
+
+  resultsEl.classList.add('show');
+}
+
+document.getElementById('downloadBtn').addEventListener('click', ()=>{
+  const headers = [...sheetHeaders];
+  if(!headers.includes('Assessor')) headers.push('Assessor');
+  const ws = XLSX.utils.json_to_sheet(sheetRows, {header: headers});
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Conciliação');
+  const name = sheetFile ? sheetFile.name.replace(/\.[^.]+$/, '') : 'planilha';
+  XLSX.writeFile(wb, `${name}_conciliado.xlsx`);
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  sheetFile=null; sheetRows=null; sheetHeaders=[]; imgFiles=[];
+  sheetChip.innerHTML=''; imgChips.innerHTML='';
+  sheetInput.value=''; imgInput.value='';
+  resultsEl.classList.remove('show');
+  runStatus.textContent='';
+  updateRunState();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+
+</body>
+</html>
